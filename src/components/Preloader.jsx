@@ -4,7 +4,7 @@ export default function Preloader({ show }) {
     <AnimatePresence>
       {show && (
         <motion.div id="pre" exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
-          <img src="/images/preloader-logo.png" alt="F." />
+          <img src={`${import.meta.env.BASE_URL}images/preloader-logo.png`} alt="F." />
         </motion.div>
       )}
     </AnimatePresence>

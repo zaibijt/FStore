@@ -21,11 +21,11 @@ export default function Hero() {
         </div>
         <div className="bottles">
           <motion.div style={{ y: y1 }}>
-            <motion.img className="b1" src="/images/oil.jpg" alt="Hair Repairing Oil"
+            <motion.img className="b1" src={`${import.meta.env.BASE_URL}images/oil.jpg`} alt="Hair Repairing Oil"
               initial={{ opacity: 0, x: -80 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.5, duration: 1 }} />
           </motion.div>
           <motion.div style={{ y: y2 }}>
-            <motion.img className="b2" src="/images/shampoo.jpg" alt="Hair Repairing Shampoo"
+            <motion.img className="b2" src={`${import.meta.env.BASE_URL}images/shampoo.jpg`} alt="Hair Repairing Shampoo"
               initial={{ opacity: 0, x: 80 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.7, duration: 1 }} />
           </motion.div>
         </div>
