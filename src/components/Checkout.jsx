@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { imgOf } from '../data' // ✅ NEW: cart image fix
+import { saveOrder } from '../lib/store' // ✅ NEW: order save karne ke liye
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 const NAME_MAX = 20
@@ -24,7 +26,7 @@ function SummaryItems({ items }) {
       {items.map((i) => (
         <div className="co-item" key={i.id}>
           <div className="co-img">
-            <img src={i.img || i.image} alt={i.name} />
+            <img src={imgOf(i)} alt={i.name} /> {/* ✅ CHANGED: imgOf(i) */}
             <span>{i.qty}</span>
           </div>
           <div className="co-iinfo">
@@ -76,7 +78,7 @@ export default function Checkout({ cart, setCart, say }) {
   const [payment, setPayment] = useState('')
   const [errors, setErrors] = useState({})
   const [summaryOpen, setSummaryOpen] = useState(false)
-  const [placed, setPlaced] = useState(false)
+  const [placed, setPlaced] = useState(null) // ✅ CHANGED: ab order object hold karta hai (pehle true/false tha)
   const [loading, setLoading] = useState(false)
 
   const [code, setCode] = useState('')
@@ -144,9 +146,32 @@ export default function Checkout({ cart, setCart, say }) {
     setLoading(true)
     // TODO backend: await axios.post(`${API_URL}/api/orders/create`, { ...payload })
     await new Promise((r) => setTimeout(r, 900))
+
+    // ✅ NEW: order save (abhi localStorage mein, backend ke baad API se)
+    const order = saveOrder({
+      customerName: `${form.firstName.trim()} ${form.lastName.trim()}`,
+      email: form.email.trim(),
+      phone: form.phone,
+      address: [form.address.trim(), form.apt.trim()].filter(Boolean).join(', '),
+      city: form.city.trim(),
+      paymentMethod: payment,
+      billing: billingOpt === 'same' ? null : billing,
+      couponCode: applied?.code || null,
+      discountAmount,
+      subtotal,
+      shipping: SHIPPING,
+      total,
+      items: cart.map((i) => ({
+        id: i.id, name: i.name, size: i.size, price: i.price, qty: i.qty, image: imgOf(i),
+      })),
+    })
+    try {
+      if (!localStorage.getItem('userEmail')) localStorage.setItem('userEmail', order.email)
+    } catch {}
+
     setLoading(false)
     setCart([])
-    setPlaced(true)
+    setPlaced(order) // ✅ CHANGED: true ki jagah order
   }
 
   const summaryProps = { subtotal, discountAmount, total, code, setCode, apply: applyCoupon, applied }
@@ -159,7 +184,9 @@ export default function Checkout({ cart, setCart, say }) {
           <div className="co-box">
             <div className="co-tick">✓</div>
             <h3>Order Successfully Confirmed!</h3>
-            <p>Thank you! Your order has been placed. We will contact you shortly.</p>
+            <p>Thank you! Your order <b>{placed.orderCode}</b> has been placed. We will contact you shortly.</p>
+            {/* ✅ NEW: View My Order button */}
+            <button className="btn" onClick={() => navigate('/orders', { state: { order: placed } })}>View My Order</button>
             <button className="btn" onClick={() => navigate('/')}>Continue Shopping</button>
           </div>
         </div>

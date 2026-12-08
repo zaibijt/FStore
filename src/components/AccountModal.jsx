@@ -4,13 +4,14 @@ import { useNavigate } from 'react-router-dom'
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function AccountModal({ isOpen, onClose, onSoon }) {
-  const ref = useRef(null)
   const navigate = useNavigate()
+  const ref = useRef(null)
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (!isOpen) { setEmail(''); setError(''); return }
+    // bahar click ya Esc par band; user icon ka click navbar khud toggle karta hai
     const outside = (e) => {
       if (ref.current && !ref.current.contains(e.target) && !e.target.closest('.acc-wrap')) onClose()
     }
@@ -25,15 +26,15 @@ export default function AccountModal({ isOpen, onClose, onSoon }) {
 
   if (!isOpen) return null
 
-  const go = (path, state) => { onClose(); navigate(path, { state }) }
-  const soon = () => { onClose(); onSoon('Ye feature backend ke baad kaam karega') }
+  const go = (path) => { onClose(); navigate(path) }
+  const soon = () => { onClose(); onSoon('Login backend ke baad kaam karega') }
 
   const handleContinue = () => {
     const v = email.trim()
     if (!v) return setError('Add Email')
     if (!emailRegex.test(v)) return setError('Wrong Email Format')
     setError('')
-    go('/signup') // email se continue = naya account
+    soon()
   }
 
   return (
@@ -41,7 +42,7 @@ export default function AccountModal({ isOpen, onClose, onSoon }) {
       <button className="acc-close" onClick={onClose} aria-label="Close">×</button>
       <h4>Sign in or create account</h4>
 
-      <button className="acc-primary" onClick={() => go('/login')}>Sign In</button>
+      <button className="acc-primary" onClick={soon}>Sign In</button>
 
       <div className="acc-or">OR</div>
 
@@ -56,8 +57,8 @@ export default function AccountModal({ isOpen, onClose, onSoon }) {
       {error && <p className="acc-err">{error}</p>}
 
       <div className="acc-row">
-        <button className="acc-ghost" onClick={soon}>Orders</button>
-        <button className="acc-ghost" onClick={soon}>Profile</button>
+        <button className="acc-ghost" onClick={() => go('/orders')}>Orders</button>
+        <button className="acc-ghost" onClick={() => go('/profile')}>Profile</button>
       </div>
     </div>
   )
